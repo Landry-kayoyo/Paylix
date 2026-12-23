@@ -25,13 +25,22 @@ export default function LoginPage() {
   async function handleSubmit(formData: FormData) {
     setPending(true)
     setError(null)
-    const requestedNext = new URLSearchParams(window.location.search).get('next')
-    if (requestedNext?.startsWith('/') && !requestedNext.startsWith('//')) {
-      formData.set('next', requestedNext)
-    }
-    const result = await login(formData)
-    if (result?.error) {
-      setError(result.error)
+    try {
+      const requestedNext = new URLSearchParams(window.location.search).get('next')
+      if (requestedNext?.startsWith('/') && !requestedNext.startsWith('//')) {
+        formData.set('next', requestedNext)
+      }
+      const result = await login(formData)
+      if (result?.error) {
+        setError(result.error)
+        setPending(false)
+      }
+    } catch (err: unknown) {
+      // Next.js redirect() throws a NEXT_REDIRECT error internally; rethrow it.
+      if (err && typeof err === 'object' && 'digest' in err && String((err as { digest?: unknown }).digest).startsWith('NEXT_REDIRECT')) {
+        throw err
+      }
+      setError('Impossible de joindre le serveur. Veuillez réessayer.')
       setPending(false)
     }
   }
@@ -43,9 +52,18 @@ export default function LoginPage() {
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.18),_transparent_45%),linear-gradient(rgba(15,23,42,0.18),rgba(15,23,42,0.28))]" />
 
-      <div className="relative w-full max-w-md rounded-[28px] border border-white/70 bg-white/90 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.14)] backdrop-blur-md sm:p-8">
+      <div className="relative w-full max-w-md rounded-[28px] border border-white/70 bg-white/95 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.14)] backdrop-blur-md sm:p-8">
+        <div className="mb-5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-emerald-700"
+          >
+            ← Retour à l&apos;accueil
+          </Link>
+        </div>
+
         <div className="mb-7 flex flex-col items-center text-center">
-          <Link href="/">
+          <Link href="/" aria-label="Accueil Paylix">
             <img
               src="/Paylix_login.png"
               alt="Paylix"
@@ -114,7 +132,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-sm text-red-600">
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-center text-sm font-medium text-red-700">
               {error}
             </div>
           )}
@@ -134,6 +152,13 @@ export default function LoginPage() {
             )}
           </Button>
         </form>
+
+        <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
+          Vous n&apos;avez pas encore de compte ?{' '}
+          <Link href="/#contact" className="font-semibold text-emerald-700 hover:underline">
+            Demander un accès établissement
+          </Link>
+        </div>
       </div>
     </div>
   )

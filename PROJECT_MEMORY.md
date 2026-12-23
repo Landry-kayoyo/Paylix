@@ -907,3 +907,20 @@ Travail effectue :
 Resultat :
 SUCCESS - Chaque push sur main applique les migrations puis cree le superadmin automatiquement si absent.
 
+
+### 2026-12-23
+Agent :
+Antigravity
+Phase :
+Refonte publique, authentification et sécurité des routes
+Tache :
+Refonte de la landing page, durcissement du flux de connexion et de la protection des routes, ajout des pages légales/confidentialité/403 et SEO.
+Travail effectue :
+- `src/components/landing/paylix-landing.tsx` : refonte complète (header enrichi avec CTA Demander un accès / Se connecter, aperçu tableau de bord responsive sur mobile, étapes de fonctionnement, section fonctionnalités multi-devises et reçus vérifiables, accordéon FAQ, footer complet avec liens légaux et d'accès).
+- `src/app/login/page.tsx` : ajout de la gestion d'erreur réseau (évite le blocage en état de chargement), lien de retour à l'accueil, `role="alert"` pour l'accessibilité et mention claire de demande d'accès établissement.
+- `src/lib/supabase/middleware.ts` : conservation du paramètre `?next=` lors de la redirection vers `/login` et redirection vers `/unauthorized` (403) lorsque le rôle n'est pas autorisé.
+- `src/app/unauthorized/page.tsx` : création de la page 403 dédiée.
+- `src/app/legal/page.tsx` et `src/app/privacy/page.tsx` : création des pages Mentions légales et Politique de confidentialité.
+- `src/app/robots.ts` et `src/app/layout.tsx` : ajout des métadonnées SEO Open Graph/Twitter et exclusion des routes privées de l'indexation.
+Resultat :
+SUCCESS - Code prêt et poussé. Verification `tsc` non exécutable localement car `node_modules` n'est pas installé dans cet environnement VM.

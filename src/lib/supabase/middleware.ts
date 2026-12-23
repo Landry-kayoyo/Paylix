@@ -64,6 +64,7 @@ export async function updateSession(request: NextRequest) {
   if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    url.searchParams.set('next', pathname + request.nextUrl.search)
     return NextResponse.redirect(url)
   }
 
@@ -134,9 +135,10 @@ export async function updateSession(request: NextRequest) {
     if (targetedSpace && userRole) {
       const allowedRoles = ROUTE_ROLE_MAP[targetedSpace]
       if (!allowedRoles.includes(userRole)) {
-        // Forbidden: redirect to their correct dashboard
+        // Forbidden: send to dedicated 403 unauthorized page
         const url = request.nextUrl.clone()
-        url.pathname = '/'
+        url.pathname = '/unauthorized'
+        url.search = ''
         return NextResponse.redirect(url)
       }
     }

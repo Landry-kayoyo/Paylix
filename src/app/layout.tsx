@@ -5,9 +5,35 @@ import { HashRedirect } from "@/components/auth/hash-redirect";
 export const viewport = { themeColor: '#0d9488', width: 'device-width', initialScale: 1 };
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
-  title: "Paylix - Gestion Financière Scolaire",
-  description: "Plateforme de gestion financière pour établissements scolaires",
-  applicationName: "Paylix",
+  title: {
+    default: 'Paylix — Gestion Financière Scolaire',
+    template: '%s | Paylix',
+  },
+  description:
+    'Plateforme SaaS de gestion financière pour établissements scolaires : suivi des frais, encaissements, reçus vérifiables et portail parents.',
+  applicationName: 'Paylix',
+  keywords: [
+    'gestion financière scolaire',
+    'frais scolaires',
+    'logiciel école',
+    'reçus de paiement',
+    'comptabilité scolaire',
+    'Paylix',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    siteName: 'Paylix',
+    title: 'Paylix — Gestion Financière Scolaire',
+    description:
+      'Centralisez les obligations, les paiements et les reçus de votre établissement scolaire avec une traçabilité complète.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Paylix — Gestion Financière Scolaire',
+    description:
+      'Centralisez les obligations, les paiements et les reçus de votre établissement scolaire.',
+  },
   icons: [
     { rel: 'icon', url: '/icon-192.png' },
     { rel: 'apple-touch-icon', url: '/apple-touch-icon.png' },
