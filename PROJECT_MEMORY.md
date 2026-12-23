@@ -924,3 +924,15 @@ Travail effectue :
 - `src/app/robots.ts` et `src/app/layout.tsx` : ajout des métadonnées SEO Open Graph/Twitter et exclusion des routes privées de l'indexation.
 Resultat :
 SUCCESS - Code prêt et poussé. Verification `tsc` non exécutable localement car `node_modules` n'est pas installé dans cet environnement VM.
+
+### 2026-12-23 (Demande d'accès & reset superadmin)
+Agent :
+Antigravity
+Tache :
+Ajout de l'option sécurisée de réinitialisation du mot de passe superadmin dans `scripts/seed-superadmin.ts` et création de la page dédiée `/demande-acces`.
+Travail effectue :
+- `scripts/seed-superadmin.ts` : ajout du flag d'environnement optionnel `SUPERADMIN_RESET_PASSWORD=true` pour mettre à jour le mot de passe d'un compte superadmin existant sans aucun identifiant codé en dur.
+- `src/app/demande-acces/page.tsx` : création d'une page complète de demande d'accès établissement connectée à `/api/contact`.
+- `src/app/login/page.tsx` : redirection du lien « Demander un accès établissement » vers `/demande-acces`.
+Resultat :
+SUCCESS - Poussé sur origin main.

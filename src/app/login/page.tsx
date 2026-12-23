@@ -155,7 +155,7 @@ export default function LoginPage() {
 
         <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
           Vous n&apos;avez pas encore de compte ?{' '}
-          <Link href="/#contact" className="font-semibold text-emerald-700 hover:underline">
+          <Link href="/demande-acces" className="font-semibold text-emerald-700 hover:underline">
             Demander un accès établissement
           </Link>
         </div>

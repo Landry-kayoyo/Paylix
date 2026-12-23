@@ -38,6 +38,18 @@ async function seedSuperAdmin() {
   if (existingUser) {
     console.log("✅ L'utilisateur existe déjà dans Auth, vérification de ses accès...");
     userId = existingUser.id;
+    if (process.env.SUPERADMIN_RESET_PASSWORD === 'true') {
+      console.log("⏳ Réinitialisation du mot de passe superadmin demandée...");
+      const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+        password: SUPERADMIN_PASSWORD,
+        email_confirm: true,
+      });
+      if (resetError) {
+        console.error("❌ Erreur réinitialisation mot de passe:", resetError.message);
+        process.exit(1);
+      }
+      console.log("✅ Mot de passe superadmin mis à jour.");
+    }
   } else {
     // Créer l'utilisateur dans Supabase Auth
     console.log("⏳ Création du compte superadmin...");
