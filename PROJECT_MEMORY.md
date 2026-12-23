@@ -946,3 +946,13 @@ Travail effectue :
 - `package.json` : renommage du script `prebuild` en `db:deploy` pour que `npm run build` n'exécute que `next build` sur Vercel (les migrations et le seed restent gérés par `.github/workflows/production.yml` ou manuellement via `npm run db:deploy`).
 Resultat :
 SUCCESS - Poussé sur origin main pour déclencher le rebuild Vercel.
+
+### 2026-12-23 (Nouvelle version landing page A à Z)
+Agent :
+Antigravity
+Tache :
+Refonte intégrale de la landing page du header au footer avec une nouvelle identité visuelle SaaS claire et moderne.
+Travail effectue :
+- `src/components/landing/paylix-landing.tsx` : nouvelle version complète (header glassmorphism, hero lumineux avec aperçu produit pleine largeur, grille bento des fonctionnalités, parcours en 3 étapes, onglets interactifs par rôle Direction/Comptabilité/Parents/Plateforme, bande sécurité RLS, FAQ accordéon, CTA final et footer complet).
+Resultat :
+SUCCESS - Poussé sur origin main.

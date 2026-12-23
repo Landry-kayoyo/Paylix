@@ -2,15 +2,15 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   BarChart3,
   Building2,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  FileSpreadsheet,
   History,
   LockKeyhole,
   Menu,
@@ -18,251 +18,231 @@ import {
   ReceiptText,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Users,
   WalletCards,
   X,
 } from 'lucide-react'
 
 const navLinks = [
-  { href: '#solution', label: 'Solution' },
-  { href: '#fonctionnalites', label: 'Fonctionnalités' },
+  { href: '#plateforme', label: 'Plateforme' },
+  { href: '#parcours', label: 'Comment ça marche' },
   { href: '#espaces', label: 'Espaces' },
   { href: '#securite', label: 'Sécurité' },
   { href: '#faq', label: 'FAQ' },
 ]
 
+const roleTabs = [
+  {
+    id: 'direction',
+    label: 'Direction',
+    icon: Building2,
+    badge: 'Pilotage global',
+    title: 'Gardez une vision nette sur la santé financière de votre école.',
+    description:
+      'Configurez vos années scolaires, classes et grilles de frais. Suivez en temps réel les encaissements, les créances et l’activité de votre équipe comptable.',
+    points: [
+      'Tableau de bord global des recettes et impayés',
+      'Gestion des classes, élèves et réinscriptions',
+      'Invitation et supervision des comptables et parents',
+      'Journal d’audit complet de chaque opération',
+    ],
+    stats: [
+      { label: 'Vue', value: 'Temps réel' },
+      { label: 'Devises', value: 'USD / CDF' },
+      { label: 'Contrôle', value: 'Total' },
+    ],
+  },
+  {
+    id: 'comptabilite',
+    label: 'Comptabilité',
+    icon: WalletCards,
+    badge: 'Rapidité & précision',
+    title: 'Enregistrez chaque paiement sans ressaisie ni erreur de caisse.',
+    description:
+      'Recherchez instantanément un élève, visualisez ses obligations dues, allouez les paiements complets ou partiels et délivrez un reçu vérifiable en quelques secondes.',
+    points: [
+      'Encaissements rapides multi-devises (USD et CDF)',
+      'Allocation précise sur les obligations de l’élève',
+      'Génération instantanée de reçus uniques',
+      'Exports Excel et rapports prêts pour la direction',
+    ],
+    stats: [
+      { label: 'Reçus', value: 'Instantanés' },
+      { label: 'Erreurs', value: 'Réduites' },
+      { label: 'Exports', value: 'Excel' },
+    ],
+  },
+  {
+    id: 'parents',
+    label: 'Parents',
+    icon: Smartphone,
+    badge: 'Transparence mobile',
+    title: 'Consultez la situation scolaire de vos enfants à tout moment.',
+    description:
+      'Depuis un téléphone ou un ordinateur, les parents accèdent aux frais dus, à l’historique de leurs paiements et téléchargent leurs reçus authentiques.',
+    points: [
+      'Suivi clair des soldes restants par enfant',
+      'Historique complet des versements effectués',
+      'Reçus vérifiables accessibles 24h/24',
+      'Notifications et messagerie avec l’établissement',
+    ],
+    stats: [
+      { label: 'Accès', value: 'Mobile 24/7' },
+      { label: 'Preuves', value: 'Vérifiables' },
+      { label: 'Suivi', value: 'Multi-enfants' },
+    ],
+  },
+  {
+    id: 'admin',
+    label: 'Plateforme',
+    icon: ShieldCheck,
+    badge: 'Supervision SaaS',
+    title: 'Administrez l’ensemble des établissements en toute sécurité.',
+    description:
+      'L’administration centrale crée et supervise les écoles, gère les accès de haut niveau et veille à la stabilité globale grâce aux journaux d’audit.',
+    points: [
+      'Création et gestion des établissements (multi-tenant)',
+      'Isolation stricte des données entre écoles',
+      'Statistiques consolidées de la plateforme',
+      'Permissions vérifiées côté serveur et base de données',
+    ],
+    stats: [
+      { label: 'Isolation', value: 'Par école' },
+      { label: 'Sécurité', value: 'RLS strict' },
+      { label: 'Audit', value: 'Intégré' },
+    ],
+  },
+] as const
+
 const faqs = [
   {
-    q: 'Comment créer un compte pour mon établissement ?',
-    a: 'Les établissements sont activés sur demande afin de garantir l’isolation sécurisée des données. Envoyez une demande de démonstration via le formulaire ci-dessous : notre équipe configure votre espace et invite le directeur.',
+    q: 'Comment inscrire mon établissement sur Paylix ?',
+    a: 'Cliquez sur « Demander un accès » et renseignez les informations de votre école. Notre équipe crée votre espace isolé, configure l’accès Direction et vous accompagne pour l’import initial.',
   },
   {
-    q: 'Paylix gère-t-il les paiements partiels et plusieurs devises ?',
-    a: 'Oui. Chaque paiement peut être enregistré en USD ou en CDF et réparti précisément sur les obligations de l’élève, tout en conservant un historique complet des soldes restants.',
+    q: 'Paylix fonctionne-t-il sur téléphone ?',
+    a: 'Oui. Toutes les interfaces — Direction, Comptabilité et Portail Parents — sont entièrement adaptées aux smartphones, tablettes et ordinateurs.',
   },
   {
-    q: 'Comment les parents accèdent-ils à leur espace ?',
-    a: 'Le directeur ou l’équipe autorisée envoie une invitation sécurisée au parent. Celui-ci active son compte, consulte les frais dus, les paiements effectués et les reçus vérifiables depuis son téléphone.',
+    q: 'Peut-on gérer des frais en USD et en CDF en même temps ?',
+    a: 'Oui. Paylix prend en charge les paiements multi-devises, les versements partiels et l’allocation précise sur les obligations de chaque élève.',
   },
   {
-    q: 'Les reçus sont-ils vérifiables ?',
-    a: 'Oui. Chaque paiement génère un reçu unique muni d’un lien et d’un jeton de vérification permettant de confirmer son authenticité à tout moment.',
+    q: 'Comment vérifier l’authenticité d’un reçu ?',
+    a: 'Chaque reçu émis dispose d’un identifiant et d’un lien de vérification dédié (/verify-receipt) permettant de confirmer instantanément qu’il provient bien de l’établissement.',
   },
   {
-    q: 'Les données de mon école sont-elles séparées des autres établissements ?',
-    a: 'Absolument. Paylix applique une isolation stricte par établissement (multi-tenant) et des permissions vérifiées côté serveur et au niveau de la base de données (RLS).',
+    q: 'Mes données sont-elles mélangées avec celles d’autres écoles ?',
+    a: 'Jamais. Chaque établissement est strictement cloisonné au niveau applicatif et au niveau de la base de données via Row-Level Security (RLS).',
   },
 ]
-
-function DashboardPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-[620px]">
-      <div className="absolute -inset-8 rounded-[40px] bg-emerald-400/15 blur-3xl" />
-      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#08251a] p-2.5 shadow-[0_35px_100px_rgba(6,78,59,0.35)] sm:p-3">
-        <div className="overflow-hidden rounded-[21px] border border-white/10 bg-[#f7faf8]">
-          <div className="flex h-10 items-center gap-2 border-b border-slate-200 bg-white px-4 sm:h-11">
-            <span className="size-2.5 rounded-full bg-red-400" />
-            <span className="size-2.5 rounded-full bg-amber-400" />
-            <span className="size-2.5 rounded-full bg-emerald-400" />
-            <div className="ml-3 h-4 w-32 rounded-md bg-slate-100 sm:h-5 sm:w-40" />
-          </div>
-          <div className="grid min-h-[300px] grid-cols-[72px_1fr] sm:min-h-[380px] sm:grid-cols-[150px_1fr]">
-            <aside className="border-r border-slate-200 bg-white p-2.5 sm:p-4">
-              <div className="mb-6 flex items-center justify-center gap-2 sm:justify-start sm:px-1">
-                <div className="size-7 rounded-lg bg-emerald-600" />
-                <span className="hidden text-sm font-extrabold text-slate-900 sm:block">Paylix</span>
-              </div>
-              {['Vue générale', 'Élèves', 'Paiements', 'Reçus', 'Rapports'].map((item, i) => (
-                <div
-                  key={item}
-                  className={`mb-2 flex h-8 items-center justify-center gap-2 rounded-lg px-2 text-[10px] font-bold sm:h-9 sm:justify-start sm:text-xs ${
-                    i === 0 ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
-                  }`}
-                >
-                  <span className={`size-2.5 rounded-sm ${i === 0 ? 'bg-emerald-500' : 'bg-slate-200'}`} />
-                  <span className="hidden sm:block">{item}</span>
-                </div>
-              ))}
-            </aside>
-            <main className="p-3.5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between sm:mb-5">
-                <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                    Tableau de bord
-                  </p>
-                  <p className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg">
-                    Encaissements
-                  </p>
-                </div>
-                <div className="flex h-7 items-center rounded-lg bg-emerald-600 px-2.5 text-[10px] font-bold text-white sm:h-8 sm:px-3">
-                  + Paiement
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                {[
-                  ['Collecté', '2,840', 'USD'],
-                  ['À encaisser', '680', 'USD'],
-                ].map(([label, value, unit]) => (
-                  <div key={label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <p className="text-[9px] font-bold text-slate-400">{label}</p>
-                    <p className="mt-1.5 text-lg font-extrabold text-slate-900 sm:text-xl">${value}</p>
-                    <p className="text-[9px] text-slate-400">{unit}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-3 grid grid-cols-7 items-end gap-1.5 rounded-xl border border-slate-200 bg-white px-3 pb-3 pt-4 shadow-sm sm:gap-2 sm:px-4 sm:pb-4 sm:pt-5">
-                {[38, 55, 44, 72, 58, 82, 66].map((h, i) => (
-                  <div
-                    key={i}
-                    className="rounded-t-md bg-emerald-500 transition-all"
-                    style={{ height: `${h}px`, opacity: 0.35 + i * 0.09 }}
-                  />
-                ))}
-              </div>
-            </main>
-          </div>
-        </div>
-      </div>
-      <div className="mt-4 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-white px-4 py-3 shadow-xl sm:absolute sm:-bottom-5 sm:-left-3 sm:mt-0">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-          <ReceiptText className="size-5 text-emerald-700" />
-        </span>
-        <div>
-          <p className="text-xs font-extrabold text-slate-900">Paiement enregistré</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Reçu vérifiable généré · Situation à jour</p>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export default function PaylixLanding() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [activeRole, setActiveRole] = useState<(typeof roleTabs)[number]['id']>('direction')
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-  const [submitted, setSubmitted] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 16)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  async function submitContact(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSending(true)
-    setError('')
-    const form = new FormData(event.currentTarget)
-    const payload = {
-      name: form.get('name'),
-      email: form.get('email'),
-      subject: 'Demande de démonstration',
-      message: form.get('message'),
-      website: '',
-    }
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || "Impossible d'envoyer le message")
-      setSubmitted(true)
-      event.currentTarget.reset()
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Une erreur est survenue')
-    } finally {
-      setSending(false)
-    }
-  }
+  const currentTab = roleTabs.find((r) => r.id === activeRole) ?? roleTabs[0]
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-[#fafcfb] text-slate-900 selection:bg-emerald-200 selection:text-emerald-950">
+      {/* HEADER */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl'
-            : 'bg-transparent'
+            ? 'border-b border-slate-200/80 bg-white/90 shadow-[0_4px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl'
+            : 'bg-[#fafcfb]/80 backdrop-blur-md'
         }`}
       >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 sm:h-20 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Accueil Paylix">
-            <div className="relative size-10">
-              <Image src="/landing/logo.png" alt="Logo Paylix" fill sizes="40px" className="object-contain" priority />
+            <div className="relative size-9 sm:size-10">
+              <Image
+                src="/landing/logo.png"
+                alt="Logo Paylix"
+                fill
+                sizes="40px"
+                className="object-contain"
+                priority
+              />
             </div>
-            <span className={`text-xl font-black tracking-tight ${scrolled ? 'text-slate-900' : 'text-white'}`}>
-              Paylix
-            </span>
+            <span className="text-xl font-black tracking-tight text-slate-900">Paylix</span>
           </Link>
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-semibold transition-colors ${
-                  scrolled ? 'text-slate-600 hover:text-emerald-700' : 'text-white/85 hover:text-white'
-                }`}
+                className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
-          <div className="hidden items-center gap-3 md:flex">
+
+          <div className="hidden items-center gap-2.5 md:flex">
             <Link
-              href="#contact"
-              className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                scrolled ? 'text-slate-700 hover:bg-slate-100' : 'text-white/90 hover:bg-white/10'
-              }`}
+              href="/demande-acces"
+              className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
             >
               Demander un accès
             </Link>
             <Link
               href="/login"
-              className="rounded-xl border border-emerald-500/30 bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(5,150,105,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-700"
             >
               Se connecter
+              <ArrowRight className="size-4" />
             </Link>
           </div>
+
           <button
             type="button"
-            className={`rounded-lg p-2 md:hidden ${scrolled ? 'text-slate-900' : 'text-white'}`}
-            onClick={() => setMenuOpen((open) => !open)}
+            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-800 md:hidden"
+            onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
           >
-            {menuOpen ? <X /> : <Menu />}
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
+
         {menuOpen && (
-          <div className="border-t border-slate-100 bg-white px-5 py-5 shadow-xl md:hidden">
-            <nav className="mx-auto flex max-w-7xl flex-col" aria-label="Navigation mobile">
+          <div className="border-t border-slate-100 bg-white px-5 pb-6 pt-3 shadow-xl md:hidden">
+            <nav className="flex flex-col" aria-label="Navigation mobile">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between border-b border-slate-100 py-4 text-sm font-bold text-slate-700"
+                  className="flex items-center justify-between border-b border-slate-100 py-3.5 text-sm font-bold text-slate-700"
                 >
                   {link.label}
                   <ChevronRight className="size-4 text-slate-400" />
                 </Link>
               ))}
-              <div className="mt-5 grid gap-3">
+              <div className="mt-5 grid gap-2.5">
                 <Link
-                  href="#contact"
+                  href="/demande-acces"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-center text-sm font-bold text-slate-700"
+                  className="rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-800"
                 >
                   Demander un accès
                 </Link>
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl bg-emerald-600 px-5 py-3.5 text-center text-sm font-extrabold text-white"
+                  className="rounded-xl bg-emerald-600 py-3.5 text-center text-sm font-extrabold text-white"
                 >
                   Se connecter
                 </Link>
@@ -272,380 +252,478 @@ export default function PaylixLanding() {
         )}
       </header>
 
-      {/* Hero */}
-      <section className="relative flex min-h-[700px] items-center bg-[#071b12] pt-24 pb-16 lg:min-h-[760px] lg:pt-20 lg:pb-0">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/landing/hero-bg.jpg"
-          className="absolute inset-0 size-full object-cover opacity-40"
-        >
-          <source src="/landing/VideoHero.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,24,14,.96)_0%,rgba(4,24,14,.84)_52%,rgba(4,24,14,.32)_100%)]" />
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:py-24">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-4 py-2 text-xs font-bold text-emerald-200">
-              <span className="size-2 rounded-full bg-emerald-400" />
-              Gestion financière scolaire simplifiée
+      <main>
+        {/* HERO */}
+        <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(16,185,129,0.16),rgba(250,252,251,0)_70%)]" />
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-4 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
+                <Sparkles className="size-3.5 text-emerald-600" />
+                Plateforme SaaS de gestion financière scolaire
+              </div>
+              <h1 className="mt-6 text-4xl font-black leading-[1.03] tracking-[-0.04em] text-slate-950 sm:text-6xl lg:text-[68px]">
+                Pilotez les finances de votre école avec{' '}
+                <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                  clarté et sérénité.
+                </span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+                Centralisez les frais scolaires, encaissez en USD ou CDF, émettez des reçus vérifiables et offrez aux parents un suivi transparent depuis une seule plateforme.
+              </p>
+              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/demande-acces"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(5,150,105,0.3)] transition hover:-translate-y-0.5 hover:bg-emerald-700 sm:w-auto"
+                >
+                  Demander un accès établissement
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-7 py-4 text-sm font-extrabold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40 sm:w-auto"
+                >
+                  Se connecter à mon espace
+                </Link>
+              </div>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-500 sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  Multi-devises USD / CDF
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  Reçus vérifiables
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  Isolation par établissement
+                </span>
+              </div>
             </div>
-            <h1 className="max-w-3xl text-4xl font-black leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl lg:text-[66px]">
-              La clarté financière pour chaque établissement.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-              Centralisez les obligations scolaires, enregistrez les paiements en USD ou CDF et générez des reçus vérifiables pour rassurer les parents et la direction.
+
+            {/* Product Mockup Window */}
+            <div className="relative mx-auto mt-14 max-w-5xl sm:mt-16">
+              <div className="absolute -inset-4 rounded-[36px] bg-gradient-to-b from-emerald-500/15 via-teal-500/10 to-transparent blur-2xl" />
+              <div className="relative overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_30px_90px_rgba(15,23,42,0.12)] sm:rounded-[30px]">
+                <div className="flex h-11 items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 sm:px-6">
+                  <div className="flex items-center gap-2">
+                    <span className="size-2.5 rounded-full bg-rose-400" />
+                    <span className="size-2.5 rounded-full bg-amber-400" />
+                    <span className="size-2.5 rounded-full bg-emerald-400" />
+                  </div>
+                  <div className="hidden rounded-md border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-400 sm:block">
+                    paylix.app / school
+                  </div>
+                  <div className="h-5 w-16 rounded-full bg-emerald-100/80 text-center text-[10px] font-bold leading-5 text-emerald-700">
+                    En ligne
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-[200px_1fr]">
+                  <aside className="hidden border-r border-slate-100 bg-slate-50/50 p-4 sm:block">
+                    <p className="mb-4 px-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      Navigation
+                    </p>
+                    {['Tableau de bord', 'Élèves', 'Obligations', 'Paiements', 'Reçus', 'Rapports'].map(
+                      (item, i) => (
+                        <div
+                          key={item}
+                          className={`mb-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold ${
+                            i === 0
+                              ? 'bg-emerald-600 text-white shadow-sm'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          <span
+                            className={`size-2 rounded-full ${
+                              i === 0 ? 'bg-white' : 'bg-slate-300'
+                            }`}
+                          />
+                          {item}
+                        </div>
+                      )
+                    )}
+                  </aside>
+
+                  <div className="p-5 sm:p-7">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Année scolaire en cours
+                        </p>
+                        <p className="mt-0.5 text-lg font-black text-slate-900 sm:text-xl">
+                          Synthèse des encaissements
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                        <ReceiptText className="size-3.5" />
+                        Reçu vérifiable prêt
+                      </span>
+                    </div>
+
+                    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                      {[
+                        { label: 'Total encaissé', val: '$14,280', sub: 'USD · Ce trimestre' },
+                        { label: 'Solde à recouvrer', val: '$3,140', sub: 'Suivi automatique' },
+                        { label: 'Taux de recouvrement', val: '82%', sub: 'Mis à jour en direct' },
+                      ].map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
+                        >
+                          <p className="text-[11px] font-bold text-slate-400">{kpi.label}</p>
+                          <p className="mt-1.5 text-2xl font-black tracking-tight text-slate-900">
+                            {kpi.val}
+                          </p>
+                          <p className="mt-1 text-[11px] font-medium text-emerald-700">{kpi.sub}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-10 items-end gap-2 rounded-2xl border border-slate-100 bg-white px-4 pb-4 pt-6 sm:gap-3">
+                      {[42, 58, 49, 76, 63, 88, 71, 94, 80, 98].map((h, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-t-lg bg-gradient-to-t from-emerald-600 to-teal-400"
+                          style={{ height: `${h}px`, opacity: 0.45 + idx * 0.055 }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BENTO FEATURES */}
+        <section id="plateforme" className="px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-2xl">
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">
+                La plateforme
+              </p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                Tout ce dont votre établissement a besoin, sans complexité.
+              </h2>
+            </div>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-6">
+              <article className="flex flex-col justify-between rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm transition hover:border-emerald-200 hover:shadow-lg md:col-span-4">
+                <div>
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                    <WalletCards className="size-6" />
+                  </div>
+                  <h3 className="mt-5 text-2xl font-black text-slate-950">
+                    Encaissements & allocations multi-devises
+                  </h3>
+                  <p className="mt-3 max-w-xl leading-7 text-slate-600">
+                    Enregistrez les paiements complets ou partiels en USD et CDF. Paylix répartit chaque montant sur les obligations correspondantes et recalcule automatiquement les soldes.
+                  </p>
+                </div>
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {['USD & CDF', 'Paiements partiels', 'Allocations précises', 'Historique immuable'].map(
+                    (tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-emerald-100 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-800"
+                      >
+                        {tag}
+                      </span>
+                    )
+                  )}
+                </div>
+              </article>
+
+              <article className="rounded-[28px] border border-slate-200 bg-[#062317] p-7 text-white shadow-sm md:col-span-2">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                  <QrCode className="size-6" />
+                </div>
+                <h3 className="mt-5 text-xl font-black">Reçus vérifiables</h3>
+                <p className="mt-3 text-sm leading-6 text-white/75">
+                  Chaque paiement produit un reçu unique contrôlable en ligne via son jeton de vérification.
+                </p>
+              </article>
+
+              <article className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm transition hover:border-emerald-200 hover:shadow-lg md:col-span-2">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
+                  <FileSpreadsheet className="size-6" />
+                </div>
+                <h3 className="mt-5 text-xl font-black">Import & Export Excel</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Importez vos listes d’élèves rapidement et exportez vos rapports comptables en un clic.
+                </p>
+              </article>
+
+              <article className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm transition hover:border-emerald-200 hover:shadow-lg md:col-span-2">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+                  <Smartphone className="size-6" />
+                </div>
+                <h3 className="mt-5 text-xl font-black">Portail Parents mobile</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Un espace simple pour suivre les soldes dus, recevoir des alertes et consulter les reçus.
+                </p>
+              </article>
+
+              <article className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-sm transition hover:border-emerald-200 hover:shadow-lg md:col-span-2">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                  <History className="size-6" />
+                </div>
+                <h3 className="mt-5 text-xl font-black">Journal d’audit complet</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Chaque action sensible est tracée afin de sécuriser la gestion financière de l’école.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* PARCOURS */}
+        <section id="parcours" className="border-y border-slate-200/80 bg-white px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">
+                Mise en route rapide
+              </p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Opérationnel en trois étapes simples
+              </h2>
+            </div>
+
+            <div className="mt-14 grid gap-6 md:grid-cols-3">
+              {[
+                {
+                  step: '01',
+                  title: 'Configurez votre établissement',
+                  desc: 'Nous ouvrons votre espace isolé. La direction ajoute les classes, les frais et importe la liste des élèves.',
+                },
+                {
+                  step: '02',
+                  title: 'Encaissez et délivrez les reçus',
+                  desc: 'Le comptable enregistre les paiements en quelques clics et génère automatiquement un reçu vérifiable.',
+                },
+                {
+                  step: '03',
+                  title: 'Suivez et partagez en direct',
+                  desc: 'La direction pilote les recettes et créances pendant que les parents consultent leur situation sur mobile.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-3xl border border-slate-200 bg-slate-50/60 p-7"
+                >
+                  <span className="inline-flex h-9 items-center rounded-xl bg-emerald-600 px-3 text-xs font-black text-white">
+                    Étape {item.step}
+                  </span>
+                  <h3 className="mt-5 text-xl font-black text-slate-950">{item.title}</h3>
+                  <p className="mt-2.5 text-sm leading-7 text-slate-600">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* INTERACTIVE ROLE SPACES */}
+        <section id="espaces" className="px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">
+                Un espace par rôle
+              </p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                Chaque équipe dispose des bons outils.
+              </h2>
+            </div>
+
+            <div className="mx-auto mt-10 flex max-w-2xl flex-wrap justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+              {roleTabs.map((tab) => {
+                const isActive = tab.id === activeRole
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveRole(tab.id)}
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+                      isActive
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    <tab.icon className="size-4" />
+                    {tab.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="mt-8 grid items-center gap-8 rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <span className="inline-block rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700">
+                  {currentTab.badge}
+                </span>
+                <h3 className="mt-4 text-2xl font-black leading-tight text-slate-950 sm:text-3xl">
+                  {currentTab.title}
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+                  {currentTab.description}
+                </p>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {currentTab.points.map((pt) => (
+                    <div key={pt} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                      <span className="text-sm font-semibold text-slate-700">{pt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-3xl bg-[#062317] p-6 text-white sm:p-8">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                    <currentTab.icon className="size-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                      Espace dédié
+                    </p>
+                    <p className="text-xl font-black">{currentTab.label}</p>
+                  </div>
+                </div>
+                <div className="mt-7 grid grid-cols-3 gap-3">
+                  {currentTab.stats.map((s) => (
+                    <div
+                      key={s.label}
+                      className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/55">
+                        {s.label}
+                      </p>
+                      <p className="mt-1 text-xs font-black text-emerald-300 sm:text-sm">
+                        {s.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  href="/login"
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-sm font-extrabold text-white transition hover:bg-emerald-400"
+                >
+                  Accéder à l’espace {currentTab.label}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECURITY */}
+        <section id="securite" className="px-5 pb-20 sm:px-8 sm:pb-24">
+          <div className="mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-[#062317] px-6 py-12 text-white sm:px-12 sm:py-16">
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.9fr]">
+              <div>
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                  <LockKeyhole className="size-6" />
+                </div>
+                <h2 className="mt-5 max-w-xl text-3xl font-black tracking-tight sm:text-5xl">
+                  Une sécurité pensée pour les données scolaires.
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-7 text-white/70">
+                  Les permissions ne se limitent jamais à l’interface : elles sont vérifiées côté serveur et directement dans la base de données pour chaque établissement.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3.5">
+                {[
+                  { icon: ShieldCheck, title: 'Isolation stricte', text: 'Cloisonnement par école' },
+                  { icon: Users, title: 'Contrôle des rôles', text: 'Accès selon responsabilité' },
+                  { icon: History, title: 'Traçabilité', text: 'Journaux d’audit détaillés' },
+                  { icon: BarChart3, title: 'Fiabilité', text: 'Rapports cohérents' },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-white/10 bg-white/5 p-5"
+                  >
+                    <item.icon className="size-5 text-emerald-300" />
+                    <p className="mt-3 text-sm font-black">{item.title}</p>
+                    <p className="mt-1 text-xs text-white/60">{item.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-3xl">
+            <div className="text-center">
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">FAQ</p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Questions fréquentes
+              </h2>
+            </div>
+            <div className="mt-10 space-y-3">
+              {faqs.map((item, idx) => {
+                const isOpen = openFaq === idx
+                return (
+                  <div
+                    key={item.q}
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`size-5 shrink-0 text-slate-400 transition-transform ${
+                          isOpen ? 'rotate-180 text-emerald-600' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-slate-100 px-5 py-4 text-sm leading-7 text-slate-600">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="px-5 pb-20 sm:px-8 sm:pb-24">
+          <div className="mx-auto max-w-7xl rounded-[32px] border border-emerald-200/70 bg-gradient-to-br from-emerald-600 to-teal-700 px-6 py-14 text-center text-white shadow-xl sm:px-12">
+            <h2 className="mx-auto max-w-2xl text-3xl font-black tracking-tight sm:text-5xl">
+              Prêt à moderniser la gestion financière de votre école ?
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base text-emerald-50 sm:text-lg">
+              Demandez l’ouverture de votre espace établissement ou connectez-vous si vous disposez déjà d’un compte.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
-                href="#contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-4 text-sm font-extrabold text-white shadow-xl shadow-emerald-950/30 transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                href="/demande-acces"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-7 py-4 text-sm font-extrabold text-emerald-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-50 sm:w-auto"
               >
-                Demander une démonstration
+                Demander un accès
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 py-4 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15"
+                className="inline-flex w-full items-center justify-center rounded-2xl border border-white/30 bg-white/10 px-7 py-4 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/20 sm:w-auto"
               >
-                Accéder à mon espace
+                Se connecter
               </Link>
             </div>
           </div>
-          <div className="lg:block">
-            <DashboardPreview />
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Solution & How it works */}
-      <section id="solution" className="px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid items-end gap-6 lg:grid-cols-2">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[.22em] text-emerald-700">
-                Une gestion unifiée
-              </p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-                Du paiement au reçu, tout reste sous contrôle.
-              </h2>
-            </div>
-            <p className="max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8 lg:justify-self-end">
-              Paylix relie les opérations de l’école au suivi des familles, sans remplacer les modalités de paiement déjà utilisées sur place.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                icon: WalletCards,
-                step: '01',
-                title: 'Encaissements suivis',
-                text: 'Enregistrez les paiements complets ou partiels et répartissez-les précisément sur les obligations de l’élève.',
-              },
-              {
-                icon: QrCode,
-                step: '02',
-                title: 'Reçus vérifiables',
-                text: 'Générez des reçus clairs avec jeton de vérification et retrouvez chaque opération depuis son historique.',
-              },
-              {
-                icon: Smartphone,
-                step: '03',
-                title: 'Situation accessible',
-                text: 'Les parents consultent les soldes, les paiements et les reçus à tout moment depuis leur espace dédié.',
-              },
-            ].map((item) => (
-              <article
-                key={item.title}
-                className="relative rounded-[24px] border border-slate-200 bg-slate-50/60 p-7 transition hover:-translate-y-1 hover:border-emerald-200 hover:bg-white hover:shadow-xl"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                    <item.icon className="size-6" />
-                  </div>
-                  <span className="text-xs font-black tracking-widest text-slate-300">{item.step}</span>
-                </div>
-                <h3 className="mt-6 text-xl font-black">{item.title}</h3>
-                <p className="mt-3 leading-7 text-slate-600">{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="fonctionnalites" className="bg-[#f4f8f5] px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-14">
-          <div className="relative min-h-[340px] overflow-hidden rounded-[32px] bg-emerald-950 sm:min-h-[460px]">
-            <Image
-              src="/landing/accountant.jpg"
-              alt="Interface de gestion financière Paylix utilisée par un comptable"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover opacity-90"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/65 via-transparent to-transparent" />
-          </div>
-          <div>
-            <p className="text-xs font-black uppercase tracking-[.22em] text-emerald-700">
-              Conçu pour les équipes
-            </p>
-            <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-              Une action simple, une trace complète.
-            </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">
-              Chaque module est pensé pour réduire les erreurs de caisse et accélérer le travail quotidien du comptable et de la direction.
-            </p>
-            <div className="mt-7 space-y-3.5">
-              {[
-                'Recherche rapide d’un élève et de ses obligations',
-                'Support multi-devises (USD / CDF) et paiements partiels',
-                'Import Excel des listes d’élèves et export des rapports',
-                'Génération instantanée de reçus vérifiables',
-                'Historique complet et journal d’audit des opérations',
-              ].map((text) => (
-                <div
-                  key={text}
-                  className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4"
-                >
-                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
-                  <span className="text-sm font-bold text-slate-700 sm:text-base">{text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Spaces */}
-      <section id="espaces" className="px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-black uppercase tracking-[.22em] text-emerald-700">
-              Chaque rôle est essentiel
-            </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
-              Quatre espaces, une même source de vérité.
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
-            {[
-              {
-                icon: Building2,
-                title: 'Direction',
-                text: 'Pilotez les classes, les années scolaires, les encaissements et les créances avec une vue globale sur l’établissement.',
-              },
-              {
-                icon: Users,
-                title: 'Comptabilité',
-                text: 'Enregistrez les paiements, gérez les allocations et produisez les reçus sans ressaisie inutile.',
-              },
-              {
-                icon: Smartphone,
-                title: 'Parents',
-                text: 'Suivez les obligations de vos enfants, consultez les paiements et accédez aux reçus depuis un appareil mobile.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Administration plateforme',
-                text: 'Supervisez les établissements, les accès et les journaux d’audit selon les responsabilités de chaque membre.',
-              },
-            ].map((item, i) => (
-              <article
-                key={item.title}
-                className="flex gap-5 rounded-[24px] border border-slate-200 p-7 shadow-[0_12px_40px_rgba(15,23,42,.04)]"
-              >
-                <div
-                  className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${
-                    i === 0
-                      ? 'bg-sky-100 text-sky-700'
-                      : i === 1
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : i === 2
-                          ? 'bg-violet-100 text-violet-700'
-                          : 'bg-amber-100 text-amber-700'
-                  }`}
-                >
-                  <item.icon className="size-7" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black">{item.title}</h3>
-                  <p className="mt-2.5 leading-7 text-slate-600">{item.text}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Security */}
-      <section id="securite" className="px-5 pb-20 sm:px-8 sm:pb-24">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#08251a] px-6 py-12 text-white sm:px-12 sm:py-16">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_.8fr]">
-            <div>
-              <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
-                <LockKeyhole className="size-6" />
-              </div>
-              <h2 className="max-w-xl text-3xl font-black tracking-tight sm:text-5xl">
-                La traçabilité est intégrée à chaque étape.
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
-                Les données sont isolées par établissement et les permissions sont vérifiées côté serveur et en base de données (RLS).
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { icon: ShieldCheck, text: 'Accès par rôle' },
-                { icon: History, text: 'Journal d’audit' },
-                { icon: LockKeyhole, text: 'Isolation tenant' },
-                { icon: BarChart3, text: 'Rapports fiables' },
-              ].map((item) => (
-                <div key={item.text} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                  <item.icon className="size-5 text-emerald-300" />
-                  <p className="mt-3 text-sm font-bold">{item.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="border-t border-slate-100 bg-white px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-3xl">
-          <div className="text-center">
-            <p className="text-xs font-black uppercase tracking-[.22em] text-emerald-700">FAQ</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-              Questions fréquentes
-            </h2>
-          </div>
-          <div className="mt-10 space-y-3">
-            {faqs.map((item, idx) => {
-              const isOpen = openFaq === idx
-              return (
-                <div
-                  key={item.q}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`size-5 shrink-0 text-slate-400 transition-transform ${
-                        isOpen ? 'rotate-180 text-emerald-600' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-slate-100 px-5 py-4 text-sm leading-7 text-slate-600">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="border-t border-slate-200 bg-slate-50 px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.85fr_1.15fr]">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[.22em] text-emerald-700">
-              Nous contacter
-            </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
-              Voyons comment Paylix peut vous aider.
-            </h2>
-            <p className="mt-5 max-w-md text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Envoyez une demande de démonstration ou d’ouverture d’espace établissement à l’équipe Paylix.
-            </p>
-            <a
-              href="mailto:contact@paylix.app"
-              className="mt-7 inline-flex items-center gap-2 font-bold text-emerald-700 hover:underline"
-            >
-              contact@paylix.app
-              <ArrowRight className="size-4" />
-            </a>
-          </div>
-          <form
-            onSubmit={submitContact}
-            className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8"
-          >
-            {submitted ? (
-              <div className="py-10 text-center">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                  <Check className="size-7" />
-                </div>
-                <h3 className="mt-5 text-2xl font-black">Demande envoyée</h3>
-                <p className="mt-3 text-slate-600">Notre équipe vous répondra prochainement.</p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-6 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold hover:bg-slate-50"
-                >
-                  Envoyer une autre demande
-                </button>
-              </div>
-            ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="text-sm font-bold text-slate-700">
-                  Nom complet
-                  <input
-                    name="name"
-                    required
-                    minLength={2}
-                    className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-normal outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-                    placeholder="Jean Kabongo"
-                  />
-                </label>
-                <label className="text-sm font-bold text-slate-700">
-                  Adresse e-mail
-                  <input
-                    name="email"
-                    type="email"
-                    required
-                    className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-normal outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-                    placeholder="jean@ecole.com"
-                  />
-                </label>
-                <label className="text-sm font-bold text-slate-700 sm:col-span-2">
-                  Votre message
-                  <textarea
-                    name="message"
-                    required
-                    minLength={10}
-                    rows={5}
-                    className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-                    placeholder="Présentez votre établissement, le nombre d’élèves et vos besoins..."
-                  />
-                </label>
-                {error && (
-                  <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 sm:col-span-2">
-                    {error}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 text-sm font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-60 sm:col-span-2"
-                >
-                  {sending ? 'Envoi en cours...' : 'Envoyer la demande'}
-                  <ArrowRight className="size-4" />
-                </button>
-              </div>
-            )}
-          </form>
-        </div>
-      </section>
-
-      {/* Footer */}
+      {/* FOOTER */}
       <footer className="border-t border-slate-200 bg-white px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -654,18 +732,18 @@ export default function PaylixLanding() {
                 <div className="relative size-9">
                   <Image src="/landing/logo.png" alt="Logo Paylix" fill sizes="36px" className="object-contain" />
                 </div>
-                <span className="text-lg font-black">Paylix</span>
+                <span className="text-lg font-black text-slate-900">Paylix</span>
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-7 text-slate-500">
-                Gestion financière scolaire claire, traçable et accessible pour les établissements et les familles.
+                La plateforme SaaS dédiée à la gestion financière claire, traçable et sécurisée des établissements scolaires.
               </p>
             </div>
             <div>
               <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Plateforme</h3>
               <div className="mt-4 space-y-3 text-sm font-semibold text-slate-600">
-                <Link href="#solution" className="block hover:text-emerald-700">Solution</Link>
-                <Link href="#fonctionnalites" className="block hover:text-emerald-700">Fonctionnalités</Link>
-                <Link href="#espaces" className="block hover:text-emerald-700">Espaces</Link>
+                <Link href="#plateforme" className="block hover:text-emerald-700">Fonctionnalités</Link>
+                <Link href="#parcours" className="block hover:text-emerald-700">Comment ça marche</Link>
+                <Link href="#espaces" className="block hover:text-emerald-700">Espaces par rôle</Link>
                 <Link href="#faq" className="block hover:text-emerald-700">FAQ</Link>
               </div>
             </div>
@@ -674,7 +752,7 @@ export default function PaylixLanding() {
               <div className="mt-4 space-y-3 text-sm font-semibold text-slate-600">
                 <Link href="/login" className="block hover:text-emerald-700">Se connecter</Link>
                 <Link href="/forgot-password" className="block hover:text-emerald-700">Mot de passe oublié</Link>
-                <Link href="#contact" className="block hover:text-emerald-700">Demander un accès</Link>
+                <Link href="/demande-acces" className="block hover:text-emerald-700">Demander un accès</Link>
               </div>
             </div>
             <div>
@@ -686,8 +764,9 @@ export default function PaylixLanding() {
               </div>
             </div>
           </div>
-          <div className="mt-10 border-t border-slate-100 pt-6 text-sm text-slate-400">
-            © {new Date().getFullYear()} Paylix. Tous droits réservés.
+          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:text-sm">
+            <p>© {new Date().getFullYear()} Paylix. Tous droits réservés.</p>
+            <p>Gestion financière scolaire sécurisée</p>
           </div>
         </div>
       </footer>
@@ -702,6 +781,6 @@ export default function PaylixLanding() {
           }
         }
       `}</style>
-    </main>
+    </div>
   )
 }
