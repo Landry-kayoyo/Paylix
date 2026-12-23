@@ -997,3 +997,13 @@ Travail effectue :
 - `src/lib/supabase/middleware.ts` : protection de la route `/onboarding`.
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Exécution auto de sync-migrations.ts au déploiement)
+Agent :
+Antigravity
+Tache :
+Intégration de `scripts/sync-migrations.ts` dans `.github/workflows/production.yml`.
+Travail effectue :
+- `.github/workflows/production.yml` : ajout de `pg` dans l'installation minimale et exécution de `sync-migrations.ts --mode=audit` puis `--mode=apply --backup-confirmed` lorsque le secret `DATABASE_URL` est défini.
+Resultat :
+SUCCESS - Poussé sur origin main.

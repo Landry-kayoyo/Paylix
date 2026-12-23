@@ -41,8 +41,9 @@ jobs:
       - name: Deploy Migrations
         run: supabase db push --password "$SUPABASE_DB_PASSWORD"
 
-      - name: Seed Superadmin (idempotent, minimal deps)
+      - name: Seed Superadmin & Sync Migrations (idempotent, minimal deps)
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
@@ -50,5 +51,11 @@ jobs:
           SUPERADMIN_FIRST_NAME: ${{ secrets.SUPERADMIN_FIRST_NAME }}
           SUPERADMIN_LAST_NAME: ${{ secrets.SUPERADMIN_LAST_NAME }}
         run: |
-          npm install --no-save --no-package-lock --prefer-offline @supabase/supabase-js tsx
+          npm install --no-save --no-package-lock --prefer-offline pg @supabase/supabase-js tsx
+          if [ -n "$DATABASE_URL" ]; then
+            npx --no-install tsx scripts/sync-migrations.ts --mode=audit
+            npx --no-install tsx scripts/sync-migrations.ts --mode=apply --backup-confirmed
+          else
+            echo "DATABASE_URL non défini — sync-migrations.ts ignoré (migrations déjà exécutées via supabase db push)."
+          fi
           npx --no-install tsx scripts/seed-superadmin.ts
