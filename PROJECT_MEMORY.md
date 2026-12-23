@@ -956,3 +956,15 @@ Travail effectue :
 - `src/components/landing/paylix-landing.tsx` : nouvelle version complète (header glassmorphism, hero lumineux avec aperçu produit pleine largeur, grille bento des fonctionnalités, parcours en 3 étapes, onglets interactifs par rôle Direction/Comptabilité/Parents/Plateforme, bande sécurité RLS, FAQ accordéon, CTA final et footer complet).
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Intégration VisionNet)
+Agent :
+Antigravity
+Tache :
+Connexion de Paylix à VisionNet (script de tracking public, helpers d'attribution client/serveur et envoi d'événements HMAC-SHA256).
+Travail effectue :
+- `src/app/layout.tsx` : ajout du script async `https://vision243.vercel.app/tracker.js` dans `<head>` avec les identifiants publics `mkt_80fc0f53`.
+- `src/lib/visionnet.ts` : helper serveur `sendVisionNetEvent` avec signature HMAC-SHA256 (`timestamp.rawBody`), timeout 5s, retry progressif sur 429/5xx et lecture de `VN_SITE_ID` / `VN_WEBHOOK_SECRET` depuis `process.env`.
+- `src/lib/visionnet-client.ts` : helper client `getVisionNetAttribution` lisant `window.VisionNet` ou les cookies `vn_ref` / `vn_vid`.
+Resultat :
+SUCCESS - Poussé sur origin main. Le secret `VN_WEBHOOK_SECRET` n'est pas commité dans le dépôt (à ajouter dans les variables d'environnement Vercel).

@@ -70,6 +70,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta name="apple-mobile-web-app-title" content="Paylix" />
         <meta name="theme-color" content="#0d9488" />
         <link rel="manifest" href="/manifest.webmanifest" />
+        <script
+          async
+          src="https://vision243.vercel.app/tracker.js"
+          data-site-id="mkt_80fc0f53"
+          data-key="pk_live_94758df6a4d14dc986bdf06c8f03fca231974c5f"
+        />
         {/* Synchronous hash detector — runs before React, preserves auth token */}
         <script dangerouslySetInnerHTML={{ __html: HASH_REDIRECT_SCRIPT }} />
         <script
