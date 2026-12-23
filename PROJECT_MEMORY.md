@@ -1017,3 +1017,14 @@ Travail effectue :
 - `package.json` : ajout du script `prebuild` exécutant `sync-migrations.ts --mode=apply --backup-confirmed` lorsque `DATABASE_URL` est défini, sans bloquer le build Next.js en cas d'échec temporaire.
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Correction noms de tables school_years et fees)
+Agent :
+Antigravity
+Tache :
+Vérification des noms réels de tables dans `supabase/migrations/20260907094726_initial_schema.sql` et correction dans l'onboarding et le script d'audit.
+Travail effectue :
+- `src/app/onboarding/actions.ts` : remplacement de `academic_years` (`is_active: true`) par `school_years` (`status: 'active'`, `start_date`/`end_date` obligatoires).
+- `scripts/sync-migrations.ts` : mise à jour de `EXPECTED_CORE_TABLES` (`school_years` et `fees` au lieu de `academic_years` et `fee_categories`).
+Resultat :
+SUCCESS - Poussé sur origin main.

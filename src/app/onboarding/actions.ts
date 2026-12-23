@@ -233,14 +233,14 @@ export async function finalizeOnboarding(data: Record<string, unknown>) {
     })
     .eq('id', state.tenantId)
 
-  // Create initial academic year if provided
-  if (merged.academicYear) {
-    await supabaseAdmin.from('academic_years').insert({
+  // Create initial school year if provided
+  if (merged.academicYear && merged.yearStart && merged.yearEnd) {
+    await supabaseAdmin.from('school_years').insert({
       tenant_id: state.tenantId,
       name: String(merged.academicYear),
-      start_date: (merged.yearStart as string) || null,
-      end_date: (merged.yearEnd as string) || null,
-      is_active: true,
+      start_date: String(merged.yearStart),
+      end_date: String(merged.yearEnd),
+      status: 'active',
     })
   }
 
