@@ -982,3 +982,18 @@ Travail effectue :
   - Passage de `actions/checkout@v3` à `actions/checkout@v4`.
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Création autonome d'établissement, onboarding & sync migrations)
+Agent :
+Antigravity
+Tache :
+Audit des migrations, création du script de synchronisation sécurisé en 3 modes, page publique de création d'établissement et assistant d'onboarding en 6 étapes relié à VisionNet.
+Travail effectue :
+- `scripts/sync-migrations.ts` : script sécurisé avec modes `--mode=audit`, `--mode=dry-run`, `--mode=apply --backup-confirmed`, détection des SQL destructifs et vérification des tables cœur.
+- `supabase/migrations/20261223000000_onboarding_and_visionnet.sql` : migration strictement additive (`ADD COLUMN IF NOT EXISTS`) pour l'état d'onboarding et l'attribution VisionNet (`vn_ref`, `vn_visitor_id`).
+- `src/app/onboarding/actions.ts` : server actions `registerDirectorAccount`, `getOnboardingState`, `saveOnboardingStep`, `finalizeOnboarding` avec événements VisionNet signés (`signup`, `onboarding_step`, `activation`).
+- `src/app/creer-etablissement/page.tsx` : page publique « Créez l'espace numérique de votre établissement ».
+- `src/app/onboarding/page.tsx` : assistant multi-étapes (6 étapes) avec sauvegarde automatique et reprise.
+- `src/lib/supabase/middleware.ts` : protection de la route `/onboarding`.
+Resultat :
+SUCCESS - Poussé sur origin main.

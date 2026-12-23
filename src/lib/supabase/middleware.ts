@@ -57,7 +57,8 @@ export async function updateSession(request: NextRequest) {
       pathname.startsWith('/school') ||
       pathname.startsWith('/accountant') ||
       pathname.startsWith('/parent') ||
-      pathname.startsWith('/account')
+      pathname.startsWith('/account') ||
+      pathname.startsWith('/onboarding')
     )
 
   // Redirect to login if unauthenticated and accessing a protected route
