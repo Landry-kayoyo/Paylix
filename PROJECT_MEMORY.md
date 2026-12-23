@@ -1007,3 +1007,13 @@ Travail effectue :
 - `.github/workflows/production.yml` : ajout de `pg` dans l'installation minimale et exécution de `sync-migrations.ts --mode=audit` puis `--mode=apply --backup-confirmed` lorsque le secret `DATABASE_URL` est défini.
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (sync-migrations.ts dans Vercel prebuild)
+Agent :
+Antigravity
+Tache :
+Exécution de `scripts/sync-migrations.ts` lors du build Vercel (puisque les secrets sont dans Vercel).
+Travail effectue :
+- `package.json` : ajout du script `prebuild` exécutant `sync-migrations.ts --mode=apply --backup-confirmed` lorsque `DATABASE_URL` est défini, sans bloquer le build Next.js en cas d'échec temporaire.
+Resultat :
+SUCCESS - Poussé sur origin main.
