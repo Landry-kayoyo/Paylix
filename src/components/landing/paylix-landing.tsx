@@ -118,7 +118,7 @@ const roleTabs = [
 const faqs = [
   {
     q: 'Comment inscrire mon établissement sur Paylix ?',
-    a: 'Cliquez sur « Demander un accès » et renseignez les informations de votre école. Notre équipe crée votre espace isolé, configure l’accès Direction et vous accompagne pour l’import initial.',
+    a: 'Cliquez sur « Créer mon établissement », renseignez les informations de l’école et choisissez le mot de passe de votre compte Directeur. Votre compte et votre espace sont créés immédiatement, puis un assistant vous guide dans la configuration.',
   },
   {
     q: 'Paylix fonctionne-t-il sur téléphone ?',
@@ -192,14 +192,14 @@ export default function PaylixLanding() {
 
           <div className="hidden items-center gap-2.5 md:flex">
             <Link
-              href="/demande-acces"
-              className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              href="/creer-etablissement"
+              className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
             >
-              Demander un accès
+              Créer mon établissement
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(5,150,105,0.28)] transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50/40"
             >
               Se connecter
               <ArrowRight className="size-4" />
@@ -233,16 +233,16 @@ export default function PaylixLanding() {
               ))}
               <div className="mt-5 grid gap-2.5">
                 <Link
-                  href="/demande-acces"
+                  href="/creer-etablissement"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-800"
+                  className="rounded-xl bg-emerald-600 py-3.5 text-center text-sm font-extrabold text-white"
                 >
-                  Demander un accès
+                  Créer mon établissement
                 </Link>
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl bg-emerald-600 py-3.5 text-center text-sm font-extrabold text-white"
+                  className="rounded-xl border border-slate-200 py-3 text-center text-sm font-bold text-slate-800"
                 >
                   Se connecter
                 </Link>
@@ -273,10 +273,10 @@ export default function PaylixLanding() {
               </p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/demande-acces"
+                  href="/creer-etablissement"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(5,150,105,0.3)] transition hover:-translate-y-0.5 hover:bg-emerald-700 sm:w-auto"
                 >
-                  Demander un accès établissement
+                  Créer mon établissement
                   <ArrowRight className="size-4" />
                 </Link>
                 <Link
@@ -287,6 +287,10 @@ export default function PaylixLanding() {
                 </Link>
               </div>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-500 sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  Création de compte immédiate
+                </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="size-4 text-emerald-600" />
                   Multi-devises USD / CDF
@@ -495,8 +499,8 @@ export default function PaylixLanding() {
               {[
                 {
                   step: '01',
-                  title: 'Configurez votre établissement',
-                  desc: 'Nous ouvrons votre espace isolé. La direction ajoute les classes, les frais et importe la liste des élèves.',
+                  title: 'Créez votre compte Directeur',
+                  desc: 'Inscrivez votre établissement en quelques instants. Votre espace isolé est créé immédiatement et l’assistant vous aide à le configurer.',
                 },
                 {
                   step: '02',
@@ -702,14 +706,14 @@ export default function PaylixLanding() {
               Prêt à moderniser la gestion financière de votre école ?
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-base text-emerald-50 sm:text-lg">
-              Demandez l’ouverture de votre espace établissement ou connectez-vous si vous disposez déjà d’un compte.
+              Créez votre compte Directeur et configurez votre établissement en toute autonomie.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
-                href="/demande-acces"
+                href="/creer-etablissement"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-7 py-4 text-sm font-extrabold text-emerald-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-50 sm:w-auto"
               >
-                Demander un accès
+                Créer mon établissement
                 <ArrowRight className="size-4" />
               </Link>
               <Link
@@ -750,9 +754,9 @@ export default function PaylixLanding() {
             <div>
               <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Accès</h3>
               <div className="mt-4 space-y-3 text-sm font-semibold text-slate-600">
+                <Link href="/creer-etablissement" className="block hover:text-emerald-700">Créer mon établissement</Link>
                 <Link href="/login" className="block hover:text-emerald-700">Se connecter</Link>
                 <Link href="/forgot-password" className="block hover:text-emerald-700">Mot de passe oublié</Link>
-                <Link href="/demande-acces" className="block hover:text-emerald-700">Demander un accès</Link>
               </div>
             </div>
             <div>

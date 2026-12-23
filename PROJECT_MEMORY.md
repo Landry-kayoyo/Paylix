@@ -1028,3 +1028,18 @@ Travail effectue :
 - `scripts/sync-migrations.ts` : mise à jour de `EXPECTED_CORE_TABLES` (`school_years` et `fees` au lieu de `academic_years` et `fee_categories`).
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Inscription directe depuis la landing page)
+Agent :
+Copilot
+Tache :
+Remplacer les demandes d'accès par la création autonome d'un compte établissement.
+Travail effectue :
+- `src/components/landing/paylix-landing.tsx` : remplacement des liens vers `/demande-acces` par `/creer-etablissement` pour les CTA desktop, mobile, hero, CTA final et footer.
+- Mise à jour des textes de la FAQ et du parcours pour expliquer la création immédiate du compte Directeur et l'onboarding autonome.
+Validation :
+- ESLint passe sur la landing page.
+- `npm run typecheck` reste bloqué par l'erreur existante `LayoutProps` introuvable dans `src/app/layout.tsx`.
+- `npm test` contient des échecs d'intégration car Supabase local n'est pas disponible; plusieurs tests unitaires passent.
+Résultat :
+À pousser sur origin main.
