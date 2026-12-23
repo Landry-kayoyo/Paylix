@@ -968,3 +968,17 @@ Travail effectue :
 - `src/lib/visionnet-client.ts` : helper client `getVisionNetAttribution` lisant `window.VisionNet` ou les cookies `vn_ref` / `vn_vid`.
 Resultat :
 SUCCESS - Poussé sur origin main. Le secret `VN_WEBHOOK_SECRET` n'est pas commité dans le dépôt (à ajouter dans les variables d'environnement Vercel).
+
+### 2026-12-23 (Optimisation du script de déploiement)
+Agent :
+Antigravity
+Tache :
+Réduction drastique du temps de déploiement CI/CD (`.github/workflows/production.yml`).
+Travail effectue :
+- `.github/workflows/production.yml` :
+  - Ajout d'un filtre `paths:` (`supabase/migrations/**`, `scripts/seed-superadmin.ts`, `.github/workflows/production.yml`) pour éviter de relancer les migrations à chaque push frontend.
+  - Ajout de `concurrency:` pour éviter les exécutions concurrentes.
+  - Remplacement du `npm install --legacy-peer-deps` complet (758+ paquets sans cache) par l'installation minimale `--no-save --no-package-lock @supabase/supabase-js tsx` (2 paquets uniquement pour `seed-superadmin.ts`).
+  - Passage de `actions/checkout@v3` à `actions/checkout@v4`.
+Resultat :
+SUCCESS - Poussé sur origin main.

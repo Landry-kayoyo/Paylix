@@ -4,7 +4,15 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'supabase/migrations/**'
+      - 'scripts/seed-superadmin.ts'
+      - '.github/workflows/production.yml'
   workflow_dispatch:
+
+concurrency:
+  group: production-db-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -15,7 +23,7 @@ jobs:
       SUPABASE_PROJECT_ID: ${{ secrets.PRODUCTION_PROJECT_ID }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,15 +36,12 @@ jobs:
           version: latest
 
       - name: Link Project
-        run: supabase link --project-ref $SUPABASE_PROJECT_ID --password $SUPABASE_DB_PASSWORD
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
 
       - name: Deploy Migrations
-        run: supabase db push --password $SUPABASE_DB_PASSWORD
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
 
-      - name: Install dependencies for seed script
-        run: npm install --legacy-peer-deps
-
-      - name: Seed Superadmin (idempotent)
+      - name: Seed Superadmin (idempotent, minimal deps)
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -44,4 +49,6 @@ jobs:
           SUPERADMIN_PASSWORD: ${{ secrets.SUPERADMIN_PASSWORD }}
           SUPERADMIN_FIRST_NAME: ${{ secrets.SUPERADMIN_FIRST_NAME }}
           SUPERADMIN_LAST_NAME: ${{ secrets.SUPERADMIN_LAST_NAME }}
-        run: npx tsx scripts/seed-superadmin.ts
+        run: |
+          npm install --no-save --no-package-lock --prefer-offline @supabase/supabase-js tsx
+          npx --no-install tsx scripts/seed-superadmin.ts
