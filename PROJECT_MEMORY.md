@@ -936,3 +936,13 @@ Travail effectue :
 - `src/app/login/page.tsx` : redirection du lien « Demander un accès établissement » vers `/demande-acces`.
 Resultat :
 SUCCESS - Poussé sur origin main.
+
+### 2026-12-23 (Fix build Vercel)
+Agent :
+Antigravity
+Tache :
+Correction de l'échec du build Vercel causé par le hook `prebuild` (`ENOTFOUND tenant/user postgres.ukwcijlsvfxhspaokppq not found`).
+Travail effectue :
+- `package.json` : renommage du script `prebuild` en `db:deploy` pour que `npm run build` n'exécute que `next build` sur Vercel (les migrations et le seed restent gérés par `.github/workflows/production.yml` ou manuellement via `npm run db:deploy`).
+Resultat :
+SUCCESS - Poussé sur origin main pour déclencher le rebuild Vercel.
